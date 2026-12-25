@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coin Business Manager</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--line:#26364e;--txt:#edf4ff;--muted:#9fb0c8;--gold:#f4c45e;--green:#42d392;--red:#ff7777;--blue:#72b7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#111c30);color:var(--txt);font:15px system-ui,"Noto Nastaliq Urdu",sans-serif}
+header{padding:22px 16px;background:#101a2b;border-bottom:1px solid var(--line)}header h1{margin:0 0 6px;color:var(--gold);font-size:24px}header p{margin:0;color:var(--muted)}
+main{max-width:1100px;margin:auto;padding:16px}.notice{background:#392d16;border:1px solid #80652c;padding:12px;border-radius:12px;line-height:1.8;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px}
+.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:6px;color:var(--gold);direction:ltr;text-align:right}
+h2{font-size:18px;margin:0 0 14px;color:var(--gold)}h3{font-size:16px;margin:0 0 10px}
+nav{display:flex;gap:8px;overflow:auto;padding:8px 0 14px}button,.tab{border:1px solid var(--line);background:#1a2a42;color:var(--txt);padding:10px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;font-weight:600}button.primary{background:#a97919;color:#17120a;border:0}button.danger{background:#48232b}button:active{transform:scale(.98)}.tab.active{background:var(--gold);color:#17120a}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0 5px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0b1525;color:var(--txt);font:inherit}input[type=date]{direction:ltr}form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--gold);background:#17253b} .tablewrap{overflow:auto}
+.muted{color:var(--muted)}.ltr{direction:ltr;unicode-bidi:plaintext;text-align:right}.hidden{display:none!important}.pill{padding:3px 8px;border-radius:20px;background:#20344f;color:var(--blue);font-size:12px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+</style></head>
+<body>
+<header><h1>👑 Coin Business Manager</h1><p>روزانہ انٹری، Recharge، User Sales، Credit، Withdrawal اور سالانہ رپورٹ</p></header>
+<main>
+<div class="notice"><b>اہم:</b> یہ ابتدائی ورژن آپ کے اسی براؤزر/موبائل میں ڈیٹا محفوظ کرتا ہے۔ GitHub Pages خود آن لائن ڈیٹا بیس نہیں ہے، اس لیے ابھی دوسرے موبائل پر خودکار Sync نہیں ہوگا۔ نیچے سے باقاعدگی سے Backup JSON ڈاؤن لوڈ کریں۔ آن لائن Sync کے لیے بعد میں محفوظ Database جوڑنا ہوگا۔</div>
+<section class="grid" id="metrics"></section>
+<nav id="tabs">
+<button class="tab active" data-tab="entry">نئی انٹری</button><button class="tab" data-tab="reports">رپورٹس</button><button class="tab" data-tab="accounts">اکاؤنٹس</button><button class="tab" data-tab="history">تمام ریکارڈ</button><button class="tab" data-tab="backup">Backup / Restore</button>
+</nav>
+<section id="entry" class="view">
+<div class="panel"><h2>1) Recharge / ڈالر خریداری</h2><form id="rechargeForm"><div class="fields">
+<div><label>تاریخ</label><input type="date" name="date" required></div>
+<div><label>ڈالر کہاں سے آئے؟</label><select name="source"><option>Binance</option><option>User نے ڈالر بھیجے</option><option>دوسرا ذریعہ</option></select></div>
+<div><label>یوزر / بھیجنے والے کا نام (اگر ہو)</label><input name="person" placeholder="نام یا شناخت"></div>
+<div><label>ڈالر / USDT کی مقدار</label><input name="usd" type="number" min="0" step="any" required placeholder="مثلاً 500"></div>
+<div><label>فی ڈالر خرید قیمت (PKR)</label><input name="rate" type="number" min="0" step="any" required placeholder="مثلاً 280"></div>
+<div><label>Coins فی ڈالر</label><input name="coinRate" type="number" min="1" step="any" value="19000" required></div>
+<div><label>کس اکاؤنٹ میں رقم آئی؟</label><select name="account"><option>Meezan Bank</option><option>Easypaisa</option><option>JazzCash</option><option>Binance / USDT</option><option>Cash in Hand</option></select></div>
+<div><label>نوٹ</label><input name="note" placeholder="اختیاری"></div>
+</div><p class="muted" id="rechargePreview">کل لاگت، Coins اور مؤثر ریٹ خود حساب ہوں گے۔</p><div class="actions"><button class="primary">Recharge محفوظ کریں</button></div></form></div>
+<div class="panel"><h2>2) User Sale / کوائن فروخت</h2><form id="saleForm"><div class="fields">
+<div><label>تاریخ</label><input type="date" name="date" required></div><div><label>یوزر کا نام / ID</label><input name="person" required></div>
+<div><label>فروخت کیے گئے Coins</label><input name="coins" type="number" min="0" step="any" required></div><div><label>وصول شدہ رقم (PKR)</label><input name="amount" type="number" min="0" step="any" required></div>
+<div><label>رقم کس اکاؤنٹ میں آئی؟</label><select name="account"><option>Meezan Bank</option><option>Easypaisa</option><option>JazzCash</option><option>Binance / USDT</option><option>Cash in Hand</option></select></div><div><label>نوٹ</label><input name="note"></div>
+</div><div class="actions"><button class="primary">Sale محفوظ کریں</button></div></form></div>
+<div class="panel"><h2>3) Credit / ادھار دیا</h2><form id="creditForm"><div class="fields">
+<div><label>تاریخ</label><input type="date" name="date" required></div><div><label>یوزر کا نام / ID</label><input name="person" required></div><div><label>Credit Coins</label><input name="coins" type="number" min="0" step="any" required></div><div><label>متوقع رقم (PKR)</label><input name="amount" type="number" min="0" step="any" required></div><div><label>واپسی کی تاریخ</label><input type="date" name="due"></div><div><label>نوٹ</label><input name="note"></div>
+</div><div class="actions"><button class="primary">Credit محفوظ کریں</button></div></form></div>
+<div class="panel"><h2>4) Withdrawal موصول ہوا</h2><form id="withdrawForm"><div class="fields">
+<div><label>تاریخ</label><input type="date" name="date" required></div><div><label>یوزر کا نام / ID</label><input name="person" required></div><div><label>موصولہ رقم (PKR)</label><input name="amount" type="number" min="0" step="any" required></div><div><label>ملنے والے Coins</label><input name="coins" type="number" min="0" step="any" required></div><div><label>کس اکاؤنٹ میں رقم آئی؟</label><select name="account"><option>Meezan Bank</option><option>Easypaisa</option><option>JazzCash</option><option>Binance / USDT</option><option>Cash in Hand</option></select></div><div><label>نوٹ</label><input name="note"></div>
+</div><div class="actions"><button class="primary">Withdrawal محفوظ کریں</button></div></form></div>
+<div class="panel"><h2>5) خرچ / رقم نکالی / اکاؤنٹ سے ادائیگی</h2><form id="expenseForm"><div class="fields">
+<div><label>تاریخ</label><input type="date" name="date" required></div><div><label>کس اکاؤنٹ سے نکالی؟</label><select name="account"><option>Meezan Bank</option><option>Easypaisa</option><option>JazzCash</option><option>Binance / USDT</option><option>Cash in Hand</option></select></div><div><label>رقم (PKR)</label><input name="amount" type="number" min="0" step="any" required></div><div><label>کس کام کے لیے؟</label><input name="note" required placeholder="ذاتی خرچ، فیس، خریداری وغیرہ"></div></div><div class="actions"><button class="primary">خرچ محفوظ کریں</button></div></form></div>
+<div class="panel"><h2>6) اکاؤنٹس کے ابتدائی بیلنس</h2><p class="muted">سسٹم شروع کرتے وقت موجود رقم یہاں درج کریں۔ یہ افتتاحی بیلنس صرف ایک بار مقرر کریں؛ بعد میں ٹرانزیکشنز سے بیلنس بدلے گا۔</p><form id="openingForm"><div class="fields" id="openingFields"></div><div class="actions"><button class="primary">ابتدائی بیلنس محفوظ کریں</button></div></form></div>
+</section>
+<section id="reports" class="view hidden"><div class="panel"><h2>تاریخ کے مطابق رپورٹ</h2><div class="fields"><div><label>شروع کی تاریخ</label><input type="date" id="fromDate"></div><div><label>آخری تاریخ</label><input type="date" id="toDate"></div></div><div class="actions"><button class="primary" id="runReport">رپورٹ دکھائیں</button><button id="last8">آخری 8 دن</button><button id="last15">آخری 15 دن</button><button id="thisMonth">یہ مہینہ</button></div><div id="reportResult"></div></div></section>
+<section id="accounts" class="view hidden"><div class="panel"><h2>اکاؤنٹ بیلنس</h2><div id="accountResult"></div></div></section>
+<section id="history" class="view hidden"><div class="panel"><h2>تمام انٹریز</h2><div class="fields"><div><label>قسم</label><select id="filterType"><option value="all">تمام</option><option value="recharge">Recharge</option><option value="sale">Sale</option><option value="credit">Credit</option><option value="withdrawal">Withdrawal</option><option value="expense">خرچ</option></select></div><div><label>تاریخ</label><input type="date" id="filterDate"></div></div><div id="historyResult" class="tablewrap"></div></div></section>
+<section id="backup" class="view hidden"><div class="panel"><h2>ڈیٹا کی حفاظت</h2><p>اپنا مکمل ریکارڈ JSON فائل میں ڈاؤن لوڈ کریں۔ نئے موبائل یا براؤزر میں Restore کرنے کے لیے وہ فائل منتخب کریں۔</p><div class="actions"><button class="primary" id="exportBtn">Backup ڈاؤن لوڈ کریں</button><label style="margin:0">Backup فائل Restore کریں <input type="file" id="importFile" accept=".json,application/json"></label></div><p class="muted">ریکارڈ اسی ڈیوائس کے براؤزر میں محفوظ ہے۔ Browser data صاف کرنے سے پہلے Backup لازمی بنائیں۔</p></div></section>
+</main><footer>Coin Business Manager • حسابات داخل کرنے سے پہلے رقم اور تاریخ ضرور چیک کریں۔</footer>
+<script>
+const KEY='coinBusinessManager_v1', accounts=['Meezan Bank','Easypaisa','JazzCash','Binance / USDT','Cash in Hand'];
+let db=JSON.parse(localStorage.getItem(KEY)||'{"opening":{},"tx":[]}');
+const today=()=>new Date().toLocaleDateString('en-CA');
+document.querySelectorAll('input[type=date][name=date]').forEach(x=>x.value=today());
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function num(v){return Number(v)||0} function fmt(v){return num(v).toLocaleString('en-PK',{maximumFractionDigits:2})}
+function val(f,n){return f.elements[n].value}
+function add(form,type,fields){form.addEventListener('submit',e=>{e.preventDefault();let d={id:crypto.randomUUID(),type};fields.forEach(k=>d[k]=val(form,k));db.tx.push(d);form.reset();form.querySelector('[name=date]').value=today();if(form.elements.coinRate)form.elements.coinRate.value=19000;save();alert('انٹری محفوظ ہوگئی')})}
+add(document.querySelector('#rechargeForm'),'recharge',['date','source','person','usd','rate','coinRate','account','note']);
+add(document.querySelector('#saleForm'),'sale',['date','person','coins','amount','account','note']);
+add(document.querySelector('#creditForm'),'credit',['date','person','coins','amount','due','note']);
+add(document.querySelector('#withdrawForm'),'withdrawal',['date','person','amount','coins','account','note']);
+add(document.querySelector('#expenseForm'),'expense',['date','account','amount','note']);
+document.querySelector('#rechargeForm').addEventListener('input',e=>{let f=e.currentTarget;let cost=num(val(f,'usd'))*num(val(f,'rate')),coins=num(val(f,'usd'))*num(val(f,'coinRate'));document.querySelector('#rechargePreview').textContent=`کل لاگت: PKR ${fmt(cost)} • ملنے والے Coins: ${fmt(coins)} • لاگت فی Coin: ${coins?fmt(cost/coins):'—'}`});
+document.querySelector('#openingFields').innerHTML=accounts.map(a=>`<div><label>${a} — افتتاحی بیلنس (PKR)</label><input type="number" min="0" step="any" name="${a}" value="${db.opening[a]??0}"></div>`).join('');
+document.querySelector('#openingForm').addEventListener('submit',e=>{e.preventDefault();accounts.forEach(a=>db.opening[a]=num(e.currentTarget.elements[a].value));save();alert('ابتدائی بیلنس محفوظ ہوگیا')});
+function balances(list=db.tx){let b={...Object.fromEntries(accounts.map(a=>[a,num(db.opening[a])]))};list.forEach(t=>{if(!t.account)return;let a=t.account;if(t.type==='recharge')b[a]-=num(t.usd)*num(t.rate);if(t.type==='sale'||t.type==='withdrawal')b[a]+=num(t.amount);if(t.type==='expense')b[a]-=num(t.amount)});return b}
+function coins(list){return list.reduce((s,t)=>s+(t.type==='recharge'?num(t.usd)*num(t.coinRate):0)-(t.type==='sale'||t.type==='credit'?num(t.coins):0)+(t.type==='withdrawal'?num(t.coins):0),0)}
+function profit(list){let cost=list.filter(t=>t.type==='recharge').reduce((s,t)=>s+num(t.usd)*num(t.rate),0);let sold=list.filter(t=>t.type==='sale').reduce((s,t)=>s+num(t.amount),0);let withdrawn=list.filter(t=>t.type==='withdrawal').reduce((s,t)=>s+num(t.amount),0);let expense=list.filter(t=>t.type==='expense').reduce((s,t)=>s+num(t.amount),0);return {cost,sold,withdrawn,expense,net:sold+withdrawn-cost-expense}}
+function render(){let p=profit(db.tx),b=balances();document.querySelector('#metrics').innerHTML=[['کل اکاؤنٹس بیلنس',fmt(Object.values(b).reduce((a,x)=>a+x,0))+' PKR'],['موجودہ Coins (اندازاً)',fmt(coins(db.tx))],['Sales + Withdrawal وصولی',fmt(p.sold+p.withdrawn)+' PKR'],['ابتدائی سادہ فرق',fmt(p.net)+' PKR']].map(x=>`<div class="card metric"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+document.querySelector('#accountResult').innerHTML=`<div class="tablewrap"><table><tr><th>اکاؤنٹ</th><th>بیلنس PKR</th></tr>${accounts.map(a=>`<tr><td>${a}</td><td class="ltr">${fmt(b[a])}</td></tr>`).join('')}</table></div>`;
+history();report()}
+function history(){let typ=document.querySelector('#filterType').value,dt=document.querySelector('#filterDate').value;let rows=db.tx.filter(t=>(typ==='all'||t.type===typ)&&(!dt||t.date===dt)).slice().reverse();let names={recharge:'Recharge',sale:'Sale',credit:'Credit',withdrawal:'Withdrawal',expense:'خرچ'};document.querySelector('#historyResult').innerHTML=rows.length?`<table><tr><th>تاریخ</th><th>قسم</th><th>تفصیل</th><th>رقم / Coins</th><th>اکاؤنٹ</th><th></th></tr>${rows.map(t=>`<tr><td>${t.date}</td><td>${names[t.type]}</td><td>${t.person||t.note||t.source||''} ${t.source||''}</td><td class="ltr">${t.usd?`$${fmt(t.usd)} / ${fmt(t.usd*t.coinRate)} C`:t.coins?`${fmt(t.amount)} PKR / ${fmt(t.coins)} C`:fmt(t.amount)+' PKR'}</td><td>${t.account||'—'}</td><td><button class="danger" onclick="delTx('${t.id}')">حذف</button></td></tr>`).join('')}</table>`:'<p class="muted">ابھی کوئی انٹری نہیں۔</p>'}
+window.delTx=id=>{if(confirm('کیا یہ انٹری حذف کرنی ہے؟')){db.tx=db.tx.filter(t=>t.id!==id);save()}};
+function report(){let from=document.querySelector('#fromDate').value,to=document.querySelector('#toDate').value;let list=db.tx.filter(t=>(!from||t.date>=from)&&(!to||t.date<=to));let p=profit(list),sales=list.filter(t=>t.type==='sale'),credits=list.filter(t=>t.type==='credit'),ws=list.filter(t=>t.type==='withdrawal');document.querySelector('#reportResult').innerHTML=`<div class="grid" style="margin-top:14px">${[['Recharge Cost',p.cost],['User Sales',p.sold],['Withdrawal Received',p.withdrawn],['Expenses',p.expense],['Simple Net Difference',p.net],['Credit Given',credits.reduce((s,t)=>s+num(t.amount),0)],['Coins Sold',sales.reduce((s,t)=>s+num(t.coins),0)],['Withdrawal Coins',ws.reduce((s,t)=>s+num(t.coins),0)]].map(x=>`<div class="card metric"><small>${x[0]}</small><strong>${fmt(x[1])}</strong></div>`).join('')}</div><p class="muted">نوٹ: Simple Net Difference ابھی مکمل حقیقی منافع نہیں ہے؛ درست Profit کے لیے فروخت شدہ Coins کی لاگت (FIFO یا اوسط لاگت)، کریڈٹ کی وصولی، اور Withdrawal کی نوعیت واضح کرکے اگلے مرحلے میں حساب درست کیا جائے گا۔</p>`}
+document.querySelector('#runReport').onclick=report;document.querySelector('#filterType').onchange=history;document.querySelector('#filterDate').onchange=history;
+function setRange(days){let end=new Date(),start=new Date();start.setDate(end.getDate()-days+1);document.querySelector('#fromDate').value=start.toLocaleDateString('en-CA');document.querySelector('#toDate').value=today();report()}
+document.querySelector('#last8').onclick=()=>setRange(8);document.querySelector('#last15').onclick=()=>setRange(15);document.querySelector('#thisMonth').onclick=()=>{let d=new Date();document.querySelector('#fromDate').value=new Date(d.getFullYear(),d.getMonth(),1).toLocaleDateString('en-CA');document.querySelector('#toDate').value=today();report()};
+document.querySelectorAll('.tab').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==btn.dataset.tab));if(btn.dataset.tab==='history')history();if(btn.dataset.tab==='reports')report()});
+document.querySelector('#exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='coin-business-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
+document.querySelector('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.tx)||!x.opening)throw Error();if(confirm('موجودہ ڈیٹا کی جگہ Backup بحال کرنا ہے؟')){db=x;save();alert('Backup بحال ہوگیا')}}catch(err){alert('یہ درست Backup فائل نہیں ہے')}};
+render();
+</script></body></html>
